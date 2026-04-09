@@ -1,0 +1,13 @@
+/target
+.env
+.env.*
+*.pem
+*.key
+.dt-credentials.toml
+.DS_Store
+.idea/
+.vscode/
+.claude/
+.wt/
+*.swp
+*.swo

@@ -7,7 +7,8 @@ mod output;
 mod pagination;
 
 use anyhow::Result;
-use clap::{Parser, Subcommand};
+use clap::{CommandFactory, Parser, Subcommand};
+use clap_complete::{Shell, generate};
 use output::OutputFormat;
 
 #[derive(Debug, Parser)]
@@ -73,11 +74,25 @@ enum Command {
     /// View licenses
     #[command(subcommand)]
     License(cmd::license::LicenseCommand),
+
+    /// Generate shell completion script
+    Completion {
+        /// Target shell (bash, zsh, fish, powershell, elvish)
+        shell: Shell,
+    },
 }
 
 #[tokio::main]
 async fn main() -> Result<()> {
     let cli = Cli::parse();
+
+    // Completion command does not need any configuration or auth
+    if let Command::Completion { shell } = cli.command {
+        let mut cmd = Cli::command();
+        let bin_name = cmd.get_name().to_string();
+        generate(shell, &mut cmd, bin_name, &mut std::io::stdout());
+        return Ok(());
+    }
 
     // Login command only needs base_url, not auth
     if let Command::Login = cli.command {
@@ -97,7 +112,7 @@ async fn main() -> Result<()> {
     let client = client::DtClient::new(&config)?;
 
     match cli.command {
-        Command::Login => unreachable!(),
+        Command::Login | Command::Completion { .. } => unreachable!(),
         Command::Version => {
             let about = api::version::get(&client).await?;
             match cli.output {

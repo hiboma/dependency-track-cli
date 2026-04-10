@@ -8,6 +8,43 @@ A command-line interface for the [OWASP Dependency-Track](https://dependencytrac
 cargo install --path .
 ```
 
+## Shell completion
+
+`dt` can generate shell completion scripts via `dt completion <shell>`.
+Supported shells: `bash`, `zsh`, `fish`, `powershell`, `elvish`.
+
+### zsh
+
+Write the completion script to a directory on your `$fpath` and reload `compinit`.
+
+```bash
+mkdir -p ~/.zsh/completions
+dt completion zsh > ~/.zsh/completions/_dt
+```
+
+Add the directory to `$fpath` in `~/.zshrc` before `compinit` is called.
+
+```zsh
+fpath=(~/.zsh/completions $fpath)
+autoload -Uz compinit && compinit
+```
+
+### bash
+
+Write the script to a user-owned completion directory so that no elevated
+privileges are required.
+
+```bash
+mkdir -p "${XDG_DATA_HOME:-$HOME/.local/share}/bash-completion/completions"
+dt completion bash > "${XDG_DATA_HOME:-$HOME/.local/share}/bash-completion/completions/dt"
+```
+
+### fish
+
+```bash
+dt completion fish > ~/.config/fish/completions/dt.fish
+```
+
 ## Configuration
 
 `dt` resolves the base URL in the following priority order:
